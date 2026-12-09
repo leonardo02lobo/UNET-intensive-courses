@@ -1,0 +1,20 @@
+schema: spec-driven
+
+context: |
+  Proyecto: Sistema de Visualización e Inscripción de Cursos Intensivos — UNET (Universidad Nacional Experimental del Táchira).
+  Objetivo: Reemplazar los formularios manuales de Google Forms y hojas de cálculo por una aplicación web ágil, intuitiva y centralizada.
+  Arquitectura recomendada: Monorepo modular (npm workspaces) con apps/web (React + TypeScript + Vite) y apps/api (Node.js + TypeScript) compartiendo esquemas en packages/shared.
+  Identidad Visual (Manual de Identidad Visual Corporativa UNET):
+    - Azul Principal UNET: #0F62AC (RGB: 15, 98, 172)
+    - Azul Claro UNET: #91D8F7 (RGB: 145, 216, 247)
+    - Blanco: #FFFFFF
+    - Negro: #000000
+    - Neutros UI: #F8FAFC (fondo), #E2E8F0 (bordes), #1E293B (texto principal)
+    - Semánticos: Verde éxito #15803D / #DCFCE7 (inscrita/disponible)
+
+rules:
+  proposal:
+    - Keep proposals concise and actionable
+    - Include architecture and technology evaluation
+  tasks:
+    - Break tasks into small, verifiable steps
