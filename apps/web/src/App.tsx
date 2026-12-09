@@ -67,7 +67,7 @@ export default function App() {
 
   useEffect(() => {
     let activo = true;
-    fetch('/api/unidades-curriculares')
+    fetch('/api/subjects')
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: { data?: UnidadCurricular[] } | null) => {
         if (activo && payload?.data && payload.data.length > 0) {
@@ -201,7 +201,7 @@ export default function App() {
     setError(null);
 
     try {
-      const res = await fetch('/api/inscripciones', {
+      const res = await fetch('/api/enrollments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -42,7 +42,7 @@ export default function AdminDashboard({
     setCargando(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const resInsc = await fetch('/api/inscripciones', { headers });
+      const resInsc = await fetch('/api/enrollments', { headers });
 
       if (resInsc.status === 401) {
         onUnauthorized();
@@ -55,7 +55,7 @@ export default function AdminDashboard({
       }
 
       if (esAdmin) {
-        const resUsers = await fetch('/api/usuarios', { headers });
+        const resUsers = await fetch('/api/users', { headers });
         if (resUsers.status === 401) {
           onUnauthorized();
           return;
@@ -105,7 +105,7 @@ export default function AdminDashboard({
     setCreandoUsuario(true);
 
     try {
-      const res = await fetch('/api/usuarios', {
+      const res = await fetch('/api/users', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

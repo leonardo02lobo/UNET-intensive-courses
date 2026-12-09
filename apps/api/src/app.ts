@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 import { signAuthToken, verifyAuthToken } from './auth.js';
+import { requireEnv } from './env.js';
 import { ConflictError, DomainValidationError, EnrollmentRepository } from './repository.js';
 
 type AppEnv = {
@@ -87,7 +88,7 @@ export function createApp(repo: EnrollmentRepository) {
 
   app.use('*', secureHeaders());
 
-  const allowedOrigins = (process.env.ALLOWED_ORIGIN ?? 'http://localhost:5173')
+  const allowedOrigins = requireEnv('ALLOWED_ORIGIN')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
@@ -121,15 +122,15 @@ export function createApp(repo: EnrollmentRepository) {
     });
   });
 
-  // --- Rutas públicas de catálogo e inscripción de estudiantes ---
+  // --- Public routes: subject catalog and student enrollment ---
 
-  app.get('/api/unidades-curriculares', async (c) => {
+  app.get('/api/subjects', async (c) => {
     const q = c.req.query('q');
-    const materias = await repo.listarUnidadesCurriculares(q);
-    return c.json({ data: materias });
+    const subjects = await repo.listarUnidadesCurriculares(q);
+    return c.json({ data: subjects });
   });
 
-  app.post('/api/inscripciones', inscripcionRateLimit, async (c) => {
+  app.post('/api/enrollments', inscripcionRateLimit, async (c) => {
     let body: unknown;
     try {
       body = await c.req.json();
@@ -144,11 +145,11 @@ export function createApp(repo: EnrollmentRepository) {
     }
 
     try {
-      const comprobante = await repo.crearInscripcion(
+      const receipt = await repo.crearInscripcion(
         parsed.data.estudiante,
         parsed.data.materiaIds,
       );
-      return c.json({ data: comprobante }, 201);
+      return c.json({ data: receipt }, 201);
     } catch (err) {
       if (err instanceof DomainValidationError) {
         return c.json({ error: err.message }, 422);
@@ -158,7 +159,7 @@ export function createApp(repo: EnrollmentRepository) {
     }
   });
 
-  // --- Rutas protegidas de autenticación, consulta y administración ---
+  // --- Protected routes: authentication, enrollments, and user management ---
 
   app.post('/api/auth/login', loginRateLimit, async (c) => {
     let body: unknown;
@@ -186,26 +187,26 @@ export function createApp(repo: EnrollmentRepository) {
     return c.json({ data: c.get('usuario') });
   });
 
-  app.get('/api/inscripciones', requireAuth, async (c) => {
-    const inscripciones = await repo.listarTodasInscripciones();
-    return c.json({ data: inscripciones });
+  app.get('/api/enrollments', requireAuth, async (c) => {
+    const enrollments = await repo.listarTodasInscripciones();
+    return c.json({ data: enrollments });
   });
 
-  app.get('/api/inscripciones/:cedula', requireAuth, async (c) => {
+  app.get('/api/enrollments/:cedula', requireAuth, async (c) => {
     const cedula = c.req.param('cedula') ?? '';
     if (!/^\d{6,9}$/.test(cedula)) {
       return c.json({ error: 'Formato de cédula inválido.' }, 400);
     }
-    const inscripciones = await repo.obtenerInscripcionesPorCedula(cedula);
-    return c.json({ data: inscripciones });
+    const enrollments = await repo.obtenerInscripcionesPorCedula(cedula);
+    return c.json({ data: enrollments });
   });
 
-  app.get('/api/usuarios', requireAuth, requireAdmin, async (c) => {
-    const usuarios = await repo.listarUsuarios();
-    return c.json({ data: usuarios });
+  app.get('/api/users', requireAuth, requireAdmin, async (c) => {
+    const users = await repo.listarUsuarios();
+    return c.json({ data: users });
   });
 
-  app.post('/api/usuarios', requireAuth, requireAdmin, async (c) => {
+  app.post('/api/users', requireAuth, requireAdmin, async (c) => {
     let body: unknown;
     try {
       body = await c.req.json();
@@ -219,8 +220,8 @@ export function createApp(repo: EnrollmentRepository) {
     }
 
     try {
-      const creado = await repo.crearUsuario(parsed.data.nombre, parsed.data.correo);
-      return c.json({ data: creado }, 201);
+      const created = await repo.crearUsuario(parsed.data.nombre, parsed.data.correo);
+      return c.json({ data: created }, 201);
     } catch (err) {
       if (err instanceof ConflictError) {
         return c.json({ error: err.message }, 409);
