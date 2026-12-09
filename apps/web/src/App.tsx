@@ -12,6 +12,7 @@ import {
   validarDatosEstudiante,
 } from '@unet/shared';
 import AdminDashboard from './AdminDashboard';
+import { ToastContainer, ToastItem, ToastType } from './Toast';
 
 type FiltroCatalogo = 'todas' | 'seleccionadas';
 type VistaActiva = 'estudiantes' | 'admin';
@@ -41,13 +42,28 @@ export default function App() {
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [iniciandoSesion, setIniciandoSesion] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const notify = useCallback(
+    (type: ToastType, message: string) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.slice(-3), { id, type, message }]);
+      window.setTimeout(() => dismissToast(id), 4500);
+    },
+    [dismissToast],
+  );
 
   const cerrarSesion = useCallback(() => {
     sessionStorage.removeItem(STORAGE_TOKEN_KEY);
     setToken(null);
     setUsuarioAuth(null);
     setVistaActiva('estudiantes');
-  }, []);
+    notify('info', 'Sesión cerrada correctamente.');
+  }, [notify]);
 
   useEffect(() => {
     let activo = true;
@@ -117,6 +133,7 @@ export default function App() {
       setMostrarLoginBar(false);
       setLoginPassword('');
       setVistaActiva('admin');
+      notify('success', `Bienvenido, ${payload.data.usuario.nombre}.`);
     } catch {
       setLoginError('No se pudo conectar con la API de autenticación.');
     } finally {
@@ -152,16 +169,19 @@ export default function App() {
     setError(null);
     if (seleccionadasIds.includes(materia.id)) {
       setSeleccionadasIds((prev) => prev.filter((id) => id !== materia.id));
+      notify('info', `Materia quitada: ${materia.nombre}`);
       return;
     }
 
     const errorAgregado = validarAgregadoMateria(materiasSeleccionadas, materia);
     if (errorAgregado) {
       setError(errorAgregado);
+      notify('warning', errorAgregado);
       return;
     }
 
     setSeleccionadasIds((prev) => [...prev, materia.id]);
+    notify('success', `Agregada: ${materia.nombre} (${materia.unidadesCredito} UC)`);
   }
 
   async function handleConfirmar(e: FormEvent) {
@@ -205,6 +225,10 @@ export default function App() {
           ...payload.data,
           fechaIso: new Date(payload.data.fechaIso).toLocaleString('es-VE'),
         });
+        notify(
+          'success',
+          `Inscripción confirmada (${payload.data.numeroConfirmacion}) · ${payload.data.totalUC} UC`,
+        );
       }
     } catch {
       const numeroConfirmacion = `UNET-INT-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -319,6 +343,7 @@ export default function App() {
           usuarioActual={usuarioAuth}
           catalogo={catalogo}
           onUnauthorized={cerrarSesion}
+          onNotify={notify}
         />
       ) : comprobante ? (
         <main className="card receipt-card">
@@ -617,6 +642,7 @@ export default function App() {
           </aside>
         </main>
       )}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

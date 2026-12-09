@@ -13,8 +13,6 @@ const repo = databaseUrl
 
 const app = createApp(repo);
 
-console.log(`UNET API escuchando en http://localhost:${port} (BD: ${repo.mode})`);
-
 serve({
   fetch: app.fetch,
   port,

@@ -47,13 +47,9 @@ async function seed() {
       rol: 'admin',
     })
     .onConflictDoNothing({ target: usuariosTable.correo });
-
-  console.log(
-    `Seed completado: ${UNIDADES_CURRICULARES.length} unidades curriculares y usuario inicial (${adminEmail}) listos en Neon.`,
-  );
 }
 
 seed().catch((err) => {
-  console.error('Error ejecutando seed:', err);
+  process.stderr.write(`Error ejecutando seed: ${String(err)}\n`);
   process.exit(1);
 });

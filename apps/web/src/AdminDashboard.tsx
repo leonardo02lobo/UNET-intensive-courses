@@ -6,11 +6,14 @@ import {
   UsuarioCreadoConClave,
 } from '@unet/shared';
 
+import { ToastType } from './Toast';
+
 interface AdminDashboardProps {
   token: string;
   usuarioActual: UsuarioAutorizado;
   catalogo: UnidadCurricular[];
   onUnauthorized: () => void;
+  onNotify: (type: ToastType, message: string) => void;
 }
 
 export default function AdminDashboard({
@@ -18,6 +21,7 @@ export default function AdminDashboard({
   usuarioActual,
   catalogo,
   onUnauthorized,
+  onNotify,
 }: AdminDashboardProps) {
   const [inscripciones, setInscripciones] = useState<ComprobanteInscripcion[]>([]);
   const [usuarios, setUsuarios] = useState<UsuarioAutorizado[]>([]);
@@ -132,6 +136,7 @@ export default function AdminDashboard({
       setUsuarios((prev) => [payload.data!.usuario, ...prev]);
       setNuevoNombre('');
       setNuevoCorreo('');
+      onNotify('success', `Usuario creado: ${payload.data.usuario.correo}`);
     } catch {
       setErrorUsuario('Error de conexión con la API al crear el usuario.');
     } finally {
@@ -145,8 +150,10 @@ export default function AdminDashboard({
     try {
       await navigator.clipboard.writeText(texto);
       setCopiado(true);
+      onNotify('info', 'Credenciales copiadas al portapapeles.');
     } catch {
       setCopiado(false);
+      onNotify('error', 'No se pudo copiar al portapapeles.');
     }
   }
 
