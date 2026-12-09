@@ -10,6 +10,7 @@
     "dev": "npm run dev --workspace=apps/web",
     "dev:api": "npm run dev --workspace=apps/api",
     "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "build:vercel": "npm run build && esbuild apps/api/src/vercel.ts --bundle --platform=node --format=esm --external:hono --external:@hono/node-server --external:@neondatabase/serverless --external:drizzle-orm --external:zod --external:dotenv --outfile=api/index.mjs",
     "preview": "npm run preview --workspace=apps/web",
     "db:push": "npm run db:push --workspace=apps/api"
   }

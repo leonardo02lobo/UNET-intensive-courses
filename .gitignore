@@ -1,8 +1,12 @@
 node_modules/
 dist/
+.vercel/
+api/index.mjs
 .env
 .env.local
 .env.*.local
 !.env.example
 *.log
 .DS_Store
+.vercel
+.env*
