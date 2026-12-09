@@ -1,0 +1,16 @@
+{
+  "name": "unet-intensive-courses",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "preview": "npm run preview --workspace=apps/web",
+    "db:push": "npm run db:push --workspace=apps/api"
+  }
+}
